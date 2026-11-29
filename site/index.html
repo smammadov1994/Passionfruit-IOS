@@ -3,19 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Passionfruit. 90-second video dates, opening in New York City</title>
+<title>Passionfruit. Live video dates and a community, opening in New York City</title>
 <link rel="icon" type="image/png" href="assets/logo.png">
 <link rel="apple-touch-icon" href="assets/logo.png">
-<meta name="description" content="Passionfruit is live video speed dating. Go online, meet someone who is online right now for 90 seconds, and both answer yes or no in private. The waitlist is open for New York City only.">
-<meta property="og:title" content="Passionfruit. 90-second video dates, opening in New York City">
-<meta property="og:description" content="Live video speed dating. The waitlist is open for the five boroughs only.">
+<meta name="description" content="Passionfruit is live video dating with a community around it: 90-second dates with someone online right now, events every week, and a helper in your chats. The waitlist is open for New York City only.">
+<meta property="og:title" content="Passionfruit. Live video dates and a community, opening in New York City">
+<meta property="og:description" content="90-second video dates, weekly events, and people to meet. The waitlist is open for the five boroughs only.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="assets/Park.jpg">
-<meta name="theme-color" content="#F8FAFD">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,300..600,0..100&display=swap">
-<link rel="stylesheet" href="home.css?v=1122e">
+<meta name="theme-color" content="#E9EEFB">
+<link rel="preload" href="assets/newsreader-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="home.css?v=1129a">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -28,15 +26,23 @@
 
 <main id="main">
 
-<!-- ───────── The whole pitch and the form, on the first screen ───────── -->
+<!-- ───────── The app's home screen, as a page: greeting, chips, the form, the phone ───────── -->
 <section class="hero" id="top">
   <div class="hero-copy">
-    <p class="label">Live video speed dating · iPhone</p>
-    <h1>Ninety seconds, <span>face to face.</span></h1>
-    <p class="lede">Go online and meet someone who is online right now. Talk for 90 seconds, then you each answer yes or no in private.</p>
+    <p class="label">Live video dates · New York City</p>
+    <h1>Meet someone tonight. Find your people all week.</h1>
+    <p class="lede">A dating app that is also a community. Go on a 90-second video date with someone who is online right now, then meet the city at events every week.</p>
 
-    <div class="join-card" id="join">
-      <img class="peek" src="assets/Peek.jpg" alt="" width="520" height="260" aria-hidden="true">
+    <ul class="chips" aria-label="What is inside">
+      <li><a href="#dates">Live dates</a></li>
+      <li><a href="#events">Events</a></li>
+      <li><a href="#knocks">Knocks</a></li>
+      <li><a href="#helper">Chat helper</a></li>
+      <li><a href="#pack">Daily pack</a></li>
+      <li><a href="#safety">Safety</a></li>
+    </ul>
+
+    <div class="join-card glass" id="join">
       <form class="join" data-join novalidate>
         <div class="field">
           <label for="h-email">Email</label>
@@ -47,7 +53,7 @@
           <input id="h-zip" name="zip" type="text" autocomplete="postal-code" inputmode="numeric" pattern="\d{5}" maxlength="5" placeholder="11211" required>
         </div>
         <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
-        <button class="btn btn-ink" type="submit">Join the waitlist</button>
+        <button class="btn btn-ink btn-slide" type="submit">Join the waitlist</button>
         <p class="hint" data-hint role="status" aria-live="polite">Free. One email when your borough opens.</p>
       </form>
       <div class="joined" data-joined hidden tabindex="-1"></div>
@@ -56,112 +62,126 @@
   </div>
 
   <div class="hero-art" aria-hidden="true">
-    <img class="scene" src="assets/Park.jpg" alt="" width="1300" height="605">
-    <div class="phone"><img src="assets/AppHome.jpg" alt="" width="598" height="1300"></div>
+    <div class="phone"><img src="assets/v207/home.webp" alt="" width="660" height="1435"></div>
   </div>
 </section>
 
-<!-- ───────── How it works: three steps, no scrolling story ───────── -->
-<section class="how" id="how" aria-labelledby="how-title">
-  <div class="how-head rise">
-    <p class="label">How it works</p>
-    <h2 id="how-title">One evening, three small steps.</h2>
+<!-- ───────── Live dates ───────── -->
+<section class="card-sec" id="dates" aria-labelledby="dates-title">
+  <div class="deck-card glass split rise">
+    <div class="copy">
+      <p class="label">Live dates</p>
+      <h2 id="dates-title">Ninety seconds, face to face.</h2>
+      <p>No swiping and no waiting for a reply. Slide to meet someone who is online at the same moment as you.</p>
+      <ol class="steps">
+        <li><b>Go online.</b> You are paired with someone in New York who is online right now.</li>
+        <li><b>Talk for 90 seconds.</b> A question card gives each of you a turn, so nobody has to carry it.</li>
+        <li><b>Answer in private.</b> Two yeses make a match, and then you can message, call again and plan the real date.</li>
+      </ol>
+    </div>
+    <div class="shots" aria-hidden="true">
+      <div class="phone small"><img src="assets/v207/date.webp" alt="" width="660" height="1435" loading="lazy"></div>
+    </div>
   </div>
-  <ol class="steps">
-    <li class="step rise">
-      <figure class="shot">
-        <img src="assets/Step1.jpg" alt="" width="800" height="1000" loading="lazy">
-        <div class="prop prop-slide" aria-hidden="true">
-          <span class="knob"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6.5" width="12" height="11" rx="2.5"/><path d="M15 10.5l5-3v9l-5-3z"/></svg></span>
-          <span class="say">Slide to meet someone</span>
-        </div>
-      </figure>
-      <div class="step-copy">
-        <span class="n" aria-hidden="true">1</span>
-        <div>
-          <h3>Go online</h3>
-          <p>Slide to meet someone who is online at the same moment as you. No swiping, no waiting for a reply.</p>
-        </div>
-      </div>
-    </li>
-    <li class="step rise">
-      <figure class="shot">
-        <img src="assets/Step2.jpg" alt="" width="800" height="1000" loading="lazy">
-        <div class="prop prop-talk" aria-hidden="true">
-          <span class="clock" data-clock>1:30</span>
-          <span class="q"><b>Your turn</b>What made you laugh this week?</span>
-        </div>
-      </figure>
-      <div class="step-copy">
-        <span class="n" aria-hidden="true">2</span>
-        <div>
-          <h3>Talk for 90 seconds</h3>
-          <p>A live video date. A question card gives each of you a turn, so nobody has to carry it.</p>
-        </div>
-      </div>
-    </li>
-    <li class="step rise">
-      <figure class="shot">
-        <img src="assets/Step3.jpg" alt="" width="800" height="1000" loading="lazy">
-        <div class="prop prop-yes" aria-hidden="true">
-          <span class="yes y1">You said yes</span>
-          <svg class="heart" viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.9a4.3 4.3 0 0 1 7.5 2.6c0 5.4-7.5 10-7.5 10z"/></svg>
-          <span class="yes y2">They said yes</span>
-        </div>
-      </figure>
-      <div class="step-copy">
-        <span class="n" aria-hidden="true">3</span>
-        <div>
-          <h3>Both say yes, in private</h3>
-          <p>Two yeses make a match. Then you can message, call again, and plan the real date.</p>
-        </div>
-      </div>
-    </li>
-  </ol>
 </section>
 
-<!-- ───────── The city: five boroughs, painted ───────── -->
-<section class="city-sec" id="city" aria-labelledby="city-title">
-  <div class="city-head rise">
-    <p class="label">New York City first</p>
-    <h2 id="city-title">Five boroughs, one evening.</h2>
-    <p>Live dates need people online together, so Passionfruit opens in one city, borough by borough.</p>
-  </div>
-  <ul class="boros" data-boros>
-    <li class="rise" data-boro="Manhattan"><img src="assets/BoroManhattan.jpg" alt="" width="640" height="640" loading="lazy"><h3>Manhattan</h3></li>
-    <li class="rise" data-boro="Brooklyn"><img src="assets/BoroBrooklyn.jpg" alt="" width="640" height="640" loading="lazy"><h3>Brooklyn</h3></li>
-    <li class="rise" data-boro="Queens"><img src="assets/BoroQueens.jpg" alt="" width="640" height="640" loading="lazy"><h3>Queens</h3></li>
-    <li class="rise" data-boro="The Bronx"><img src="assets/BoroBronx.jpg" alt="" width="640" height="640" loading="lazy"><h3>The Bronx</h3></li>
-    <li class="rise" data-boro="Staten Island"><img src="assets/BoroStatenIsland.jpg" alt="" width="640" height="640" loading="lazy"><h3>Staten Island</h3></li>
-  </ul>
-</section>
-
-<!-- ───────── After a match ───────── -->
-<section class="after" aria-labelledby="after-title">
-  <div class="after-shots rise" aria-hidden="true">
-    <div class="phone small"><img src="assets/AppPlan.jpg" alt="" width="598" height="1300" loading="lazy"></div>
-    <div class="phone small tilt"><img src="assets/AppDate.jpg" alt="" width="598" height="1300" loading="lazy"></div>
-  </div>
-  <div class="after-copy rise">
-    <p class="label">After a match</p>
-    <h2 id="after-title">From yes to a real date, in a few taps.</h2>
-    <p>Passionfruit suggests a place near you both and a time that suits you. Send the plan, they say yes, and it is in your calendar.</p>
-    <ul class="facts">
-      <li>Five dates a day, free</li>
-      <li>18 and over</li>
-      <li>iPhone</li>
-      <li>Report or block from any call</li>
-      <li>Dates are never recorded</li>
-      <li>No screenshots of a date</li>
+<!-- ───────── Community events: the other half of the app ───────── -->
+<section class="card-sec" id="events" aria-labelledby="events-title">
+  <div class="deck-card glass rise">
+    <div class="split">
+      <div class="copy">
+        <p class="label">Community events</p>
+        <h2 id="events-title">Not only dates. A city of people to meet.</h2>
+        <p>Every week there are events in real places around New York: a walk in the park, coffee, dinner at one long table. Come alone or bring a friend. Sign up in the app and it holds your place.</p>
+        <p>Have an idea for one? Send it in, and people vote for the ones they want.</p>
+      </div>
+      <div class="shots" aria-hidden="true">
+        <div class="phone small"><img src="assets/v207/meetup.webp" alt="" width="660" height="1435" loading="lazy"></div>
+      </div>
+    </div>
+    <ul class="events">
+      <li><img src="assets/v207/ev-walk.webp" alt="" width="640" height="640" loading="lazy"><h3>Sunday walkers</h3></li>
+      <li><img src="assets/v207/ev-coffee.webp" alt="" width="640" height="640" loading="lazy"><h3>Coffee first</h3></li>
+      <li><img src="assets/v207/ev-dogs.webp" alt="" width="640" height="640" loading="lazy"><h3>Dog people</h3></li>
+      <li><img src="assets/v207/ev-food.webp" alt="" width="640" height="640" loading="lazy"><h3>Food lovers</h3></li>
+      <li><img src="assets/v207/ev-real.webp" alt="" width="640" height="640" loading="lazy"><h3>Here for something real</h3></li>
+      <li><img src="assets/v207/ev-table.webp" alt="" width="640" height="640" loading="lazy"><h3>Members' table</h3></li>
     </ul>
-    <a class="btn btn-ink" href="#top" data-to-join>Join the waitlist</a>
+  </div>
+</section>
+
+<!-- ───────── Knocks ───────── -->
+<section class="card-sec" id="knocks" aria-labelledby="knocks-title">
+  <div class="deck-card glass lookout rise">
+    <div class="copy">
+      <p class="label">Knocks</p>
+      <h2 id="knocks-title">Someone would like to meet you.</h2>
+      <p>Switch on Open to meet, and a member can knock. You see who it is first. It is 90 seconds, face to face, and only if you say yes.</p>
+      <div class="knock" aria-hidden="true">
+        <span class="who">M</span>
+        <p><b>Maya, 29 would like to meet you</b>90 seconds, face to face. Only if you say yes.</p>
+        <div class="acts"><span class="pill">Not now</span><span class="pill yes">Yes, meet</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── The helper in the chat ───────── -->
+<section class="card-sec" id="helper" aria-labelledby="helper-title">
+  <div class="deck-card glass split rise">
+    <div class="copy">
+      <p class="label">In your chats</p>
+      <h2 id="helper-title">A little AI helper for what to say next.</h2>
+      <p>Every match makes a small character of its own. It comes into the chat with you, offers a reply when you are stuck, and drafts the plan: where, when, and how to ask.</p>
+      <ul class="ticks">
+        <li>Only you see its suggestions</li>
+        <li>Off until you turn it on</li>
+        <li>You send every message yourself</li>
+      </ul>
+    </div>
+    <div class="shots two" aria-hidden="true">
+      <div class="phone small"><img src="assets/v207/buddy.webp" alt="" width="660" height="1435" loading="lazy"></div>
+      <div class="phone small"><img src="assets/v207/chat.webp" alt="" width="660" height="1435" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── The daily pack ───────── -->
+<section class="card-sec" id="pack" aria-labelledby="pack-title">
+  <div class="deck-card glass split rise">
+    <div class="copy">
+      <p class="label">Daily pack</p>
+      <h2 id="pack-title">A pack to open, every day.</h2>
+      <p>Hold to open and pick one of three cards. Some are small paintings to collect on your profile. Some are vouchers, like extra dates for the day.</p>
+    </div>
+    <div class="shots" aria-hidden="true">
+      <div class="phone small"><img src="assets/v207/pack.webp" alt="" width="660" height="1435" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── Safety ───────── -->
+<section class="card-sec" id="safety" aria-labelledby="safety-title">
+  <div class="deck-card glass rise">
+    <div class="copy wide">
+      <p class="label">Safety</p>
+      <h2 id="safety-title">Built to feel safe on video.</h2>
+    </div>
+    <ul class="safe">
+      <li><h3>Never recorded</h3><p>Dates are live. We do not record or store them.</p></li>
+      <li><h3>No screenshots</h3><p>Screenshots and screen recordings of a date come out blank.</p></li>
+      <li><h3>Nudity ends the date</h3><p>Your own camera is checked on your phone, and the date ends at once for both of you.</p></li>
+      <li><h3>One warning</h3><p>Sexual or abusive language gets one warning, then the date ends.</p></li>
+      <li><h3>Leave any time</h3><p>Leave, report or block from any date or chat.</p></li>
+      <li><h3>18 and over</h3><p>Passionfruit is for adults only.</p></li>
+    </ul>
   </div>
 </section>
 
 <!-- ───────── Questions ───────── -->
 <section class="faq" id="questions" aria-labelledby="faq-title">
   <h2 id="faq-title">Questions</h2>
-  <div class="faq-list rise">
+  <div class="faq-list glass rise">
     <details open><summary>Is it private and safe?</summary><p>Yes, and the app is built that way. Dates are live: we never record or store them. The app keeps date video out of screenshots and screen recordings, so they come out blank. Nudity is not allowed: during a date your own camera is checked on your phone, and the date ends at once for both of you if nudity is detected. Sexual or abusive language gets one warning, then the date ends. You can leave, report or block at any moment. The full rules are in the <a href="community">community rules</a> and the <a href="privacy">privacy policy</a>.</p></details>
     <details><summary>Why only New York City?</summary><p>Live dating needs people online together. One dense city gives everyone a real chance of being paired the moment they go online.</p></details>
     <details><summary>When does it open?</summary><p>No date is set yet. People on the list hear first, by email, borough by borough.</p></details>
@@ -174,8 +194,7 @@
 
 <!-- ───────── The form again, for whoever read to the end ───────── -->
 <section class="close" aria-labelledby="close-title">
-  <img class="skyline" src="assets/Skyline.jpg" alt="" width="2172" height="724" loading="lazy" aria-hidden="true" data-skyline>
-  <div class="close-card rise">
+  <div class="close-card glass rise">
     <h2 id="close-title">Be on the list when New York goes online.</h2>
     <form class="join" data-join novalidate>
       <div class="field">
@@ -187,7 +206,7 @@
         <input id="c-zip" name="zip" type="text" autocomplete="postal-code" inputmode="numeric" pattern="\d{5}" maxlength="5" placeholder="10027" required>
       </div>
       <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
-      <button class="btn btn-ink" type="submit">Join the waitlist</button>
+      <button class="btn btn-ink btn-slide" type="submit">Join the waitlist</button>
       <p class="hint" data-hint role="status" aria-live="polite">Five boroughs only. One email when your borough opens.</p>
     </form>
     <div class="joined" data-joined hidden tabindex="-1"></div>
@@ -198,14 +217,14 @@
 
 <footer class="foot">
   <span class="wordmark">Passionfruit</span>
-  <span>Live video speed dating for New York City. 18 and over.</span>
+  <span>Live video dates and a community for New York City. 18 and over.</span>
   <nav aria-label="Policies"><a href="privacy">Privacy</a><a href="terms">Terms</a><a href="community">Community rules</a><a href="support">Support</a></nav>
   <span>© 2026 Passionfruit</span>
 </footer>
 
 <!-- Always in reach: once the first form has scrolled away, one button brings it back. -->
 <div class="dock" id="dock" hidden>
-  <a class="btn btn-ink" href="#top" data-to-join>Join the waitlist</a>
+  <a class="btn btn-ink btn-slide" href="#top" data-to-join>Join the waitlist</a>
 </div>
 
 <script type="module" src="home.js?v=1124a"></script>
