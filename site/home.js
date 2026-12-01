@@ -1,5 +1,4 @@
 // Passionfruit landing page: the New York City waitlist form, and the button that keeps it in reach.
-import { boroughForZip } from './nyc.mjs';
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -13,7 +12,8 @@ const save = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catc
 
 // Two back ends with one shape. With a public Supabase key (static hosting) the form calls the
 // database functions directly; without one it talks to the local server in serve.mjs.
-// Both resolve to { ok, error?, message?, borough, position, boroughPosition, already, stats }.
+// Both resolve to { ok, error?, message?, position, already, stats }. Someone who signed up when
+// the form still asked for a ZIP code also has a borough and a place in it.
 const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 const hosted = Boolean(SUPABASE_KEY) && !local; // on your own machine serve.mjs answers instead
 async function rpc(fn, args = {}) {
@@ -44,10 +44,10 @@ const source = visitSource();
 const api = {
   ready: hosted || local,
   stats: () => (hosted ? rpc('waitlist_stats') : fetch('api/waitlist/stats').then((r) => (r.ok ? r.json() : null))),
-  async join({ email, zip, website }) {
-    if (hosted) return rpc('waitlist_join', { p_email: email, p_zip: zip, p_website: website, p_source: source });
+  async join({ email, website }) {
+    if (hosted) return rpc('waitlist_join_email', { p_email: email, p_website: website, p_source: source });
     const res = await fetch('api/waitlist', {
-      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, zip, website }),
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, website }),
     });
     return { ...(await res.json()), ok: res.ok };
   },
@@ -65,32 +65,107 @@ function renderCount(stats) {
   out.hidden = false;
 }
 
+// Puts text on the clipboard: the modern way, then the old way for browsers and embedded pages
+// that refuse the first. True when one of them worked.
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch { /* try the old way */ }
+  const area = document.createElement('textarea');
+  area.value = text;
+  area.setAttribute('readonly', '');
+  area.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+  document.body.append(area);
+  area.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch { ok = false; }
+  area.remove();
+  return ok;
+}
+
 function showJoined(result, focusIn) {
-  const { borough, position, boroughPosition, already } = result;
+  const { borough, already } = result;
   joined = true;
   for (const form of $$('[data-join]')) form.hidden = true;
   for (const link of $$('[data-to-join]')) link.hidden = true;
-  $('#dock').hidden = true;
+  const dock = $('#dock');
+  if (dock) dock.hidden = true;
   for (const box of $$('[data-joined]')) {
     box.hidden = false;
+    // No place in the queue is shown: being in is the news. One plain button passes it on.
     box.innerHTML = `
-      <h3>${already ? 'You’re already in' : 'You’re in'}, <em>${borough}.</em></h3>
-      <p>We’ll email you once, when Passionfruit opens in ${borough}. Dates need people, so bring someone from your side of the city.</p>
-      <div class="place">
-        <div><b>${boroughPosition.toLocaleString('en-US')}</b><span>your place in ${borough}</span></div>
-        <div><b>${position.toLocaleString('en-US')}</b><span>your place in New York City</span></div>
-      </div>
-      <button class="btn btn-line" type="button" data-share>Copy the link for a friend</button>`;
+      <h3>${already ? 'You’re already in' : 'You’re in'}${borough ? `, <em>${borough}.</em>` : '.'}</h3>
+      <p>You are on the launch party list. We’ll email you once, when Passionfruit opens in New York.</p>
+      <button class="share" type="button" data-share><span data-share-words>Copy the link for a friend</span></button>
+      <p class="share-said" data-share-said role="status" aria-live="polite">Dates need people. Bring someone along.</p>`;
+    const say = $('[data-share-said]', box);
     $('[data-share]', box).addEventListener('click', async (e) => {
-      const btn = e.currentTarget, url = location.origin + location.pathname;
-      try {
-        if (navigator.share && matchMedia('(pointer:coarse)').matches) await navigator.share({ title: document.title, url });
-        else { await navigator.clipboard.writeText(url); btn.textContent = 'Link copied'; }
-      } catch { btn.textContent = url; }
+      const btn = e.currentTarget, words = $('[data-share-words]', btn);
+      const url = location.origin + location.pathname;
+      const invite = { title: 'Passionfruit', text: 'Come to the Passionfruit launch party with me.', url };
+      // On a phone the system's own share sheet opens, so it can go straight into a message.
+      if (navigator.share && matchMedia('(pointer:coarse)').matches) {
+        try { await navigator.share(invite); } catch { /* closed without sending */ }
+        return;
+      }
+      if (await copyText(url)) {
+        btn.classList.add('done');
+        words.textContent = 'Link copied';
+        say.textContent = 'Paste it into a message to a friend.';
+        clearTimeout(btn.back);
+        btn.back = setTimeout(() => { btn.classList.remove('done'); words.textContent = 'Copy the link for a friend'; }, 2600);
+      } else {
+        // Copying is blocked here: show the link, already selected, to copy by hand.
+        say.innerHTML = '<input class="share-link" readonly>';
+        const field = $('input', say);
+        field.value = url;
+        field.focus(); field.select();
+      }
     });
   }
   for (const li of $$('[data-boro]')) li.classList.toggle('mine', li.dataset.boro === borough);
   if (focusIn) $('[data-joined]', focusIn)?.focus({ preventScroll: true });
+}
+
+// A burst of paper confetti in the page's own colours, from the top of the screen, for about
+// three seconds. Drawn on one canvas that removes itself; skipped for anyone who asks for less motion.
+function confetti() {
+  if (reduce) return;
+  const canvas = document.createElement('canvas');
+  canvas.className = 'confetti';
+  canvas.setAttribute('aria-hidden', 'true');
+  document.body.append(canvas);
+  const ctx = canvas.getContext('2d');
+  const ratio = Math.min(devicePixelRatio || 1, 2);
+  const w = innerWidth, h = innerHeight;
+  canvas.width = w * ratio; canvas.height = h * ratio;
+  ctx.scale(ratio, ratio);
+  const colours = ['#F4A7B9', '#C9B6E8', '#A9C8F2', '#F8D98B', '#F6B89A', '#B7DDB0', '#E3B45A'];
+  const pieces = Array.from({ length: Math.min(220, Math.round(w / 5)) }, () => ({
+    x: Math.random() * w, y: -20 - Math.random() * h * 0.5,
+    vx: (Math.random() - 0.5) * 2.2, vy: 2.2 + Math.random() * 3.2,
+    size: 6 + Math.random() * 7, turn: Math.random() * 6.28, spin: (Math.random() - 0.5) * 0.3,
+    sway: Math.random() * 6.28, colour: colours[Math.floor(Math.random() * colours.length)], round: Math.random() < 0.3,
+  }));
+  const began = performance.now();
+  const LASTS = 3400;
+  const frame = (now) => {
+    const t = now - began;
+    ctx.clearRect(0, 0, w, h);
+    ctx.globalAlpha = t > LASTS - 700 ? Math.max(0, (LASTS - t) / 700) : 1;
+    for (const p of pieces) {
+      p.sway += 0.05; p.turn += p.spin;
+      p.x += p.vx + Math.sin(p.sway) * 0.9; p.y += p.vy;
+      ctx.save();
+      ctx.translate(p.x, p.y); ctx.rotate(p.turn);
+      ctx.fillStyle = p.colour;
+      // A piece of paper turning in the air shows its edge as it spins.
+      const flat = Math.abs(Math.cos(p.sway * 1.7));
+      if (p.round) { ctx.beginPath(); ctx.ellipse(0, 0, p.size / 2, (p.size / 2) * flat + 0.6, 0, 0, 6.28); ctx.fill(); }
+      else ctx.fillRect(-p.size / 2, (-p.size * 0.3) * flat, p.size, p.size * 0.6 * flat + 1);
+      ctx.restore();
+    }
+    if (t < LASTS) requestAnimationFrame(frame); else canvas.remove();
+  };
+  requestAnimationFrame(frame);
 }
 
 function initWaitlist() {
@@ -99,21 +174,11 @@ function initWaitlist() {
   if (saved) showJoined({ ...saved, already: true });
 
   for (const form of $$('[data-join]')) {
-    const email = form.elements.email, zip = form.elements.zip;
+    const email = form.elements.email;
     const hint = $('[data-hint]', form), btn = $('button[type=submit]', form);
     const idle = hint.textContent;
     const say = (text, kind = '') => { hint.textContent = text; hint.className = `hint ${kind}`; };
-    const outside = 'That ZIP is outside the five boroughs. Passionfruit opens in New York City first.';
-
-    zip.addEventListener('input', () => {
-      zip.value = zip.value.replace(/\D/g, '').slice(0, 5);
-      zip.removeAttribute('aria-invalid');
-      if (zip.value.length < 5) return say(idle);
-      const b = boroughForZip(zip.value);
-      if (b) say(`${b}. You’re in range.`, 'ok');
-      else { zip.setAttribute('aria-invalid', 'true'); say(outside, 'err'); }
-    });
-    email.addEventListener('input', () => email.removeAttribute('aria-invalid'));
+    email.addEventListener('input', () => { email.removeAttribute('aria-invalid'); say(idle); });
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -121,22 +186,18 @@ function initWaitlist() {
         email.setAttribute('aria-invalid', 'true'); email.focus();
         return say('Enter an email address we can reach you at.', 'err');
       }
-      if (!boroughForZip(zip.value)) {
-        zip.setAttribute('aria-invalid', 'true'); zip.focus();
-        return say(zip.value.length === 5 ? outside : 'Enter your five-digit New York City ZIP code.', 'err');
-      }
       btn.disabled = true; say('Adding you to the list…');
       try {
         if (!api.ready) return say('The list is not open yet. Check back soon.', 'err');
-        const data = await api.join({ email: email.value.trim(), zip: zip.value, website: form.elements.website.value });
+        const data = await api.join({ email: email.value.trim(), website: form.elements.website.value });
         if (!data.ok) {
-          if (data.error === 'zip') { zip.setAttribute('aria-invalid', 'true'); zip.focus(); }
           if (data.error === 'email') { email.setAttribute('aria-invalid', 'true'); email.focus(); }
           return say(data.message ?? 'That did not go through. Try again.', 'err');
         }
-        const mine = { borough: data.borough, position: data.position, boroughPosition: data.boroughPosition, zip: zip.value };
+        const mine = { borough: data.borough, position: data.position, boroughPosition: data.boroughPosition };
         save(mine);
         showJoined({ ...data, ...mine }, form.parentElement);
+        if (!data.already) confetti();
         renderCount(data.stats);
       } catch {
         say('We could not reach the list. Check your connection and try again.', 'err');
@@ -150,11 +211,12 @@ function initWaitlist() {
 /* ───────── Always in reach ───────── */
 // Every "Join the waitlist" button goes to the first form and puts the cursor in the email box.
 function initJoinLinks() {
-  const first = $('#h-email');
+  const first = $('#h-email') ?? $('[data-join] input[type=email]');
+  if (!first) return;
   for (const link of $$('[data-to-join]')) {
     link.addEventListener('click', (e) => {
       e.preventDefault();
-      $('#top').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      (first.closest('.join-card, .close-card, .sheet') ?? first).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
       // After the scroll has started, so the keyboard does not fight it on a phone.
       setTimeout(() => first.focus({ preventScroll: true }), reduce ? 0 : 450);
     });
@@ -164,6 +226,7 @@ function initJoinLinks() {
 // On a phone, the button docks to the bottom whenever no form is on screen.
 function initDock() {
   const dock = $('#dock');
+  if (!dock) return;
   const seen = new Set();
   // Shown and put away with a class, so it can glide up and down instead of appearing at once.
   if (!joined) dock.hidden = false;
@@ -219,7 +282,7 @@ const onScroll = () => {
     const y = scrollY;
     nav.classList.toggle('stuck', y > 8);
     // The park painting and the phone drift apart a little as the hero leaves: wide screens only.
-    if (!reduce && wide.matches && y < innerHeight * 1.2) art.style.setProperty('--drift', (y * 0.07).toFixed(1));
+    if (art && !reduce && wide.matches && y < innerHeight * 1.2) art.style.setProperty('--drift', (y * 0.07).toFixed(1));
   });
 };
 addEventListener('scroll', onScroll, { passive: true });

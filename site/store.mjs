@@ -1,5 +1,5 @@
 // Waitlist storage. Supabase (Postgres) when DATABASE_URL is set, else a local JSON-lines file.
-// Both expose: join(email, zip, borough) -> { already, borough, position, boroughPosition }
+// Both expose: join(email) -> { already, position } (plus borough and boroughPosition for a row that has a borough)
 //              stats() -> { total, boroughs: { name: count } }
 import { appendFile, mkdir, readFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
@@ -33,15 +33,15 @@ function pgStore(url) {
          FROM waitlist WHERE id <= $1`,
       [row.id, row.borough],
     );
-    return { borough: row.borough, position: rows[0].position, boroughPosition: rows[0].borough_position };
+    return { position: rows[0].position, ...(row.borough ? { borough: row.borough, boroughPosition: rows[0].borough_position } : {}) };
   };
 
   return {
     kind: 'supabase',
-    async join(email, zip, borough) {
+    async join(email) {
       const ins = await pool.query(
-        'INSERT INTO waitlist (email, zip, borough) VALUES ($1, $2, $3) ON CONFLICT (email) DO NOTHING RETURNING id, borough',
-        [email, zip, borough],
+        'INSERT INTO waitlist (email) VALUES ($1) ON CONFLICT (email) DO NOTHING RETURNING id, borough',
+        [email],
       );
       if (ins.rows[0]) return { already: false, ...(await place(ins.rows[0])) };
       const old = await pool.query('SELECT id, borough FROM waitlist WHERE email = $1', [email]);
@@ -51,7 +51,7 @@ function pgStore(url) {
       const { rows } = await pool.query('SELECT borough, count(*)::int AS n FROM waitlist GROUP BY borough');
       const boroughs = emptyTally();
       let total = 0;
-      for (const r of rows) { boroughs[r.borough] = r.n; total += r.n; }
+      for (const r of rows) { if (r.borough) boroughs[r.borough] = r.n; total += r.n; }
       return { total, boroughs };
     },
   };
@@ -65,16 +65,15 @@ async function fileStore() {
     entries = (await readFile(FILE, 'utf8')).split('\n').filter(Boolean).map((l) => JSON.parse(l));
   } catch { /* first run: no file yet */ }
   const place = (entry) => ({
-    borough: entry.borough,
     position: entries.indexOf(entry) + 1,
-    boroughPosition: entries.filter((e) => e.borough === entry.borough).indexOf(entry) + 1,
+    ...(entry.borough ? { borough: entry.borough, boroughPosition: entries.filter((e) => e.borough === entry.borough).indexOf(entry) + 1 } : {}),
   });
   return {
     kind: 'file',
-    async join(email, zip, borough) {
+    async join(email) {
       const existing = entries.find((e) => e.email === email);
       if (existing) return { already: true, ...place(existing) };
-      const entry = { email, zip, borough, at: new Date().toISOString() };
+      const entry = { email, at: new Date().toISOString() };
       await mkdir(DATA, { recursive: true });
       await appendFile(FILE, JSON.stringify(entry) + '\n');
       entries.push(entry);
@@ -82,7 +81,7 @@ async function fileStore() {
     },
     async stats() {
       const boroughs = emptyTally();
-      for (const e of entries) boroughs[e.borough] = (boroughs[e.borough] ?? 0) + 1;
+      for (const e of entries) if (e.borough) boroughs[e.borough] = (boroughs[e.borough] ?? 0) + 1;
       return { total: entries.length, boroughs };
     },
   };

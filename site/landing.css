@@ -1,0 +1,92 @@
+/* Passionfruit: the one-screen landing page, and the invitation sheet wherever it appears.
+   Loaded after home.css, which holds the buttons, the form fields and the rest of the site. */
+
+/* The form asks for an email address only: one column. */
+.join{grid-template-columns:1fr}
+/* Pages other than the first keep one button in the top bar, also on a phone. */
+@media (max-width:860px){
+  .nav .city{display:none}
+  .nav .btn{display:inline-flex;margin-left:auto}
+  .nav-more{display:none}
+}
+@keyframes form-appears{to{opacity:1}}
+
+/* ───────── The first page: one screen ─────────
+   A painting of Central Park fills the screen. He pops up from the foot of it holding the
+   sign-up sheet, and the sheet is the form: it is there from the first moment, no waiting. */
+.nav-clear{position:absolute;left:0;right:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.nav-clear .btn{margin-left:auto}
+.nav-clear .city{margin-left:0}
+.stage{position:relative;height:100svh;min-height:660px;overflow:hidden;background:#F3E9EC;isolation:isolate}
+.stage-art,.stage-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+/* The words sit on frosted glass, as cards do in the app: the park shows through, softened. */
+.stage-words{position:absolute;z-index:2;left:var(--gutter);right:var(--gutter);top:calc(var(--nav) + clamp(4px,2svh,24px));padding:clamp(18px,2.4vw,34px) clamp(18px,2.6vw,38px);text-align:center;border-radius:clamp(24px,2.6vw,36px);background:linear-gradient(135deg,rgba(255,255,255,.62),rgba(255,255,255,.34));-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),inset 0 1px 0 rgba(255,255,255,.9),0 18px 44px rgba(79,59,107,.14)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.stage-words{background:rgba(255,255,255,.86)}}
+.stage-words h1{font-size:clamp(36px,7vw,84px);line-height:.98;margin:10px 0 12px}
+.stage-words h1 span{display:block;color:var(--plum)}
+.stage-lede{font-size:clamp(17px,1.5vw,21px);line-height:1.45;color:var(--ink);max-width:36ch;margin:0 auto}
+/* Confetti over the whole screen for a moment when someone signs up. */
+.confetti{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-events:none}
+/* He and the sheet are one thing and move as one. His picture is cut so that the sheet's top
+   edge is 83.24% of the way down it and the sheet's left edge 2.65% of the way across. */
+.holder{position:absolute;z-index:3;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));width:min(84vw,460px);transform:translateX(-50%)}
+.holder-plum{position:absolute;z-index:1;left:-2.8%;top:0;width:105.78%;max-width:none;height:auto;transform:translateY(-83.24%);transform-origin:50% 83%;pointer-events:none}
+/* The sheet is a painted invitation card: its gold line and corner blossom are a picture cut
+   in nine, so the corners keep their shape however wide or tall the form makes it. */
+.sheet{position:relative;display:flex;flex-direction:column;border:20px solid transparent;border-image:url(assets/InviteFrame.jpg) 200 fill / clamp(64px,19%,96px) stretch;padding:6px clamp(2px,1vw,12px) 14px;background:#FCEFD3;box-shadow:0 18px 44px rgba(60,40,70,.24)}
+.sheet-garland{display:block;width:66%;height:auto;margin:0 auto 2px;mix-blend-mode:multiply;pointer-events:none}
+.sheet-eyebrow{text-align:center;font-size:12px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#A8843A}
+.sheet h2{font-size:clamp(28px,3vw,36px);line-height:1.02;margin:4px 0 8px;text-align:center}
+.sheet-lede{font-size:15px;line-height:1.4;color:var(--ink2);margin-bottom:12px;text-align:center}
+.sheet .hint{margin:2px auto 0;max-width:62%;line-height:1.3}
+.sheet .count{margin-top:8px;text-align:center}
+@media (prefers-reduced-motion:no-preference){
+  .holder{animation:holder-up .7s cubic-bezier(.2,.9,.3,1.1) .15s both}
+  .holder-plum{animation:holder-sway 3.6s ease-in-out 1s infinite}
+}
+@keyframes holder-up{from{transform:translate(-50%,75vh)}to{transform:translate(-50%,0)}}
+@keyframes holder-sway{0%,100%{rotate:0deg}30%{rotate:-1.1deg}70%{rotate:1.1deg}}
+.how-top{max-width:var(--wide);margin:0 auto;padding:clamp(28px,5vw,64px) var(--gutter) clamp(20px,3vw,40px)}
+.how-top h1{font-size:clamp(44px,6.6vw,84px);line-height:.98;margin:14px 0 18px}
+.how-top h1 span{color:var(--plum)}
+.how-top .lede{max-width:44ch}
+@media (max-width:860px){
+  .nav-clear .city{display:none}
+  .stage-words{text-align:left}
+  .nav-clear .btn{display:inline-flex}
+  .stage-words .label{font-size:11px;letter-spacing:.09em;white-space:nowrap}
+  .stage-lede{font-size:16px;margin:0;max-width:none}
+  /* On a phone the sheet stays short, so he is not pushed up into the words. */
+  .sheet h2{font-size:27px;margin-bottom:10px}
+  .sheet-lede{display:none}
+  .sheet .field input{padding:0 12px}
+  .sheet .hint{font-size:13px}
+}
+/* On a wide screen the words take the left and he stands to the right, so neither covers the other. */
+@media (min-width:861px) and (min-aspect-ratio:1/1){
+  .stage-words{text-align:left;right:auto;width:fit-content;max-width:min(52%,760px);top:calc(var(--nav) + clamp(16px,7svh,90px))}
+  .stage-lede{margin-left:0}
+  .stage-words h1{font-size:clamp(44px,4.6vw,84px)}
+  .holder{left:72%;width:min(34vw,460px)}
+}
+/* Once someone is in, the sheet says so and the invitation above it goes. */
+.sheet:has(.joined:not([hidden])) > h2,.sheet:has(.joined:not([hidden])) > .sheet-lede,.sheet:has(.joined:not([hidden])) > .sheet-eyebrow{display:none}
+/* On a phone the sheet grows once someone is in: the line under the heading makes room for him. */
+@media (max-width:860px){.stage:has(.joined:not([hidden])) .stage-lede{display:none}}
+/* The button that passes the invitation on: plain, with the card's gold line. It turns green
+   for a moment when the link is copied. The line under it sits between the card's two bottom
+   blossoms, which keeps the button itself clear of them. */
+.share{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin-top:6px;padding:0 20px;border:0;border-radius:999px;background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1.5px rgba(168,132,58,.55);font:600 16px/1.15 var(--ui);color:var(--ink);cursor:pointer;transition:transform .09s,background .2s,box-shadow .2s,color .2s}
+.share:active{transform:scale(.98)}
+.share.done{background:#E7F5EC;box-shadow:inset 0 0 0 1.5px rgba(31,138,91,.55);color:var(--yes)}
+.share.done::before{content:"";width:14px;height:8px;border-left:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:translateY(-2px) rotate(-45deg)}
+@media (hover:hover) and (pointer:fine){.share:not(.done):hover{background:#fff}}
+.share-said{min-height:44px;margin:10px auto 0;max-width:62%;display:grid;place-items:center;text-align:center;font-size:14px;line-height:1.3;color:var(--ink2)}
+.share-link{width:100%;height:36px;padding:0 10px;border-radius:10px;border:1px solid rgba(79,59,107,.2);background:#fff;font:13px var(--ui);color:var(--ink);text-align:center}
+.sheet .joined{padding-bottom:0}
+/* The same sheet in the flow of a page rather than at the foot of the first screen: it stands
+   still, with room above it for him. His picture is 54% as tall as the sheet is wide, and 83% of
+   that is above the sheet's top edge. */
+.holder-still{position:relative;left:auto;bottom:auto;transform:none;animation:none;width:min(84vw,460px);margin:calc(min(84vw,460px) * .5) auto 0}
+.holder-still .sheet-lede{display:block}
+.close{position:relative;max-width:none}

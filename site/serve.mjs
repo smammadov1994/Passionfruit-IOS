@@ -6,7 +6,6 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { boroughForZip } from './nyc.mjs';
 import { openStore } from './store.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -49,17 +48,12 @@ async function join(req, res) {
   if (limited(req.socket.remoteAddress ?? '')) return json(res, 429, { error: 'slow_down', message: 'Too many tries. Give it a minute.' });
   let body;
   try { body = await readBody(req); } catch { return json(res, 400, { error: 'bad_request', message: 'That did not go through. Try again.' }); }
-  if (body.website) return json(res, 200, { ok: true, borough: 'Manhattan', position: 1, boroughPosition: 1 }); // honeypot
+  if (body.website) return json(res, 200, { ok: true, position: 1 }); // honeypot
   const email = String(body.email ?? '').trim().toLowerCase();
-  const zip = String(body.zip ?? '').trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 254) {
     return json(res, 422, { error: 'email', message: 'Enter an email address we can reach you at.' });
   }
-  const borough = boroughForZip(zip);
-  if (!borough) {
-    return json(res, 422, { error: 'zip', message: 'That ZIP is outside the five boroughs. Passionfruit opens in New York City first.' });
-  }
-  const result = await store.join(email, zip, borough);
+  const result = await store.join(email);
   return json(res, result.already ? 200 : 201, { ok: true, ...result, stats: await store.stats() });
 }
 
