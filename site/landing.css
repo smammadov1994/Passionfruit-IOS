@@ -90,3 +90,24 @@
 .holder-still{position:relative;left:auto;bottom:auto;transform:none;animation:none;width:min(84vw,460px);margin:calc(min(84vw,460px) * .5) auto 0}
 .holder-still .sheet-lede{display:block}
 .close{position:relative;max-width:none}
+/* On a phone nothing is pinned: the words, then him, then the sheet, one under the other, so his
+   leaf can never reach the words. The room above the sheet is his height above its top edge
+   (his picture is 57% as tall as the sheet is wide, and 83% of that is above the edge). A short
+   phone scrolls a little rather than piling things up. */
+@media (max-width:860px){
+  .stage{height:auto;min-height:max(100svh,660px);display:flex;flex-direction:column;padding:calc(var(--nav) + clamp(4px,2svh,24px)) var(--gutter) calc(18px + env(safe-area-inset-bottom))}
+  .stage-words{position:relative;left:auto;right:auto;top:auto;margin-bottom:calc(min(84vw,460px) * .5)}
+  .stage .holder{position:relative;left:auto;bottom:auto;transform:none;margin:auto auto 0}
+  .stage .sheet-garland{width:54%}
+  .stage:has(.joined:not([hidden])) .sheet-garland{display:none}
+  .stage .share-said{min-height:0;margin-top:8px}
+  .stage .sheet .joined{padding-top:14px}
+}
+/* A short phone drops the bunting, so the button is on the first screen. */
+@media (max-width:860px) and (max-height:800px){.stage .sheet-garland{display:none}.stage .sheet-eyebrow{margin-top:10px}}
+@media (max-width:860px) and (prefers-reduced-motion:no-preference){
+  .stage .holder{animation-name:holder-rise}
+}
+@keyframes holder-rise{from{transform:translateY(75vh)}to{transform:none}}
+/* A very short phone also drops the line under the heading until someone is in. */
+@media (max-width:860px) and (max-height:720px){.stage .stage-lede{display:none}}
