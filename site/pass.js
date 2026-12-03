@@ -87,7 +87,7 @@ form.addEventListener('submit', async (event) => {
   event.preventDefault();
   const button = $('button[type=submit]', form);
   const email = form.email.value.trim().toLowerCase();
-  const name = form.name.value.trim().replace(/\s+/g, ' ').slice(0, 24);
+  const name = ''; // the form asks for an email address only
   note.classList.remove('bad');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 254) {
     note.classList.add('bad');
