@@ -26,6 +26,17 @@ function visitSource() {
 }
 const source = visitSource();
 
+// Count the visit, once a day per browser: only the day and where the visitor came from are
+// kept, nothing about the person. If it fails, nothing on the page depends on it.
+(function countVisit() {
+  if (!hosted) return;
+  const today = new Date().toISOString().slice(0, 10);
+  try { if (localStorage.getItem('tempo.visit') === today) return; localStorage.setItem('tempo.visit', today); } catch { /* private window: count it */ }
+  const headers = { 'content-type': 'application/json', apikey: SUPABASE_KEY };
+  if (!SUPABASE_KEY.startsWith('sb_')) headers.authorization = `Bearer ${SUPABASE_KEY}`;
+  fetch(`${SUPABASE_URL}/rest/v1/rpc/site_visit`, { method: 'POST', headers, body: JSON.stringify({ p_source: source }), keepalive: true }).catch(() => {});
+})();
+
 async function join({ email, website }) {
   if (hosted) {
     const headers = { 'content-type': 'application/json', apikey: SUPABASE_KEY };
