@@ -29,7 +29,10 @@ img,svg{display:block}
 
 /* Placed as on the Kaiyros page: the hook's tip rests in the pass's slot. The lanyard grows
    with the height of the screen; what is printed on it is sized from the lanyard itself. */
-.hanger{--h:clamp(360px,47svh,555px);position:absolute;z-index:5;pointer-events:none;left:50%;translate:-50%;bottom:calc(100% - 30px);height:var(--h);aspect-ratio:172/1110}
+.stage{--h:clamp(360px,47svh,555px)}
+/* The hook reaches into the pass far enough that the pass's top edge meets the foot of the
+   hook's back jaw, so the hook reads as closed around the card. */
+.hanger{position:absolute;z-index:5;pointer-events:none;left:50%;translate:-50%;bottom:calc(100% - var(--h) * .090);height:var(--h);aspect-ratio:172/1110}
 .hanger-photo{width:100%;height:100%}
 /* What is printed on the strap: the name running down it, again and again. The last one ends
    a little above the ring, so the whole word is on the part of the strap that shows. */
@@ -43,7 +46,7 @@ img,svg{display:block}
   -webkit-mask-image:linear-gradient(#000 12%,rgba(0,0,0,.8) 35%,transparent 93%);mask-image:linear-gradient(#000 12%,rgba(0,0,0,.8) 35%,transparent 93%)}
 .pass-art img{width:118%;max-width:none;height:auto;opacity:.8;translate:-14% -6%}
 .pass-art::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(15,17,30,.7),transparent 90px),linear-gradient(90deg,rgba(37,39,58,.3),rgba(37,39,58,.03) 70%)}
-.slot{position:absolute;top:15px;left:50%;translate:-50%;width:30px;height:9px;border-radius:999px;background:#0c0d15;box-shadow:inset 0 2px 2px rgba(0,0,0,.53),0 1px rgba(255,255,255,.125)}
+.slot{position:absolute;top:calc(var(--h) * .068 - 4.5px);left:50%;translate:-50%;width:30px;height:9px;border-radius:999px;background:#0c0d15;box-shadow:inset 0 2px 2px rgba(0,0,0,.53),0 1px rgba(255,255,255,.125)}
 
 .identity{display:flex;justify-content:space-between;align-items:center;gap:32px;color:#e3e8fb;font-size:11px;font-weight:500;letter-spacing:-.02em}
 .identity>span:first-child{font-size:9px;letter-spacing:.1em;text-transform:uppercase}
