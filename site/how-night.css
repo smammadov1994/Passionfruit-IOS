@@ -1,0 +1,8 @@
+/* How it works, reached from the launch-party pass. On this branch it is the day page as it
+   is on the live site (the app's own sky, pale glass cards), with one thing added: the foot
+   the pass's page has, the name set very large with the little guys piled in front of it. */
+.crowd-foot{margin-top:clamp(28px,5vw,64px)}
+.crowd{--pile:max(100vw,760px);position:relative;overflow:hidden;height:calc(var(--pile) * .4714 + min(9.6vw,190px))}
+.bigword{position:absolute;left:50%;top:0;translate:-50%;white-space:nowrap;font:650 min(15.2vw,300px)/1 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.06em;
+  color:transparent;background:linear-gradient(#aab6ea 8%,#bfb9ea 55%,#d6cdf0 95%);-webkit-background-clip:text;background-clip:text}
+.crowd img{position:absolute;left:50%;bottom:0;translate:-50%;width:var(--pile);max-width:none;height:auto}

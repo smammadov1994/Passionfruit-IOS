@@ -3,75 +3,95 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Passionfruit. Live video dates and a community, opening in New York City</title>
-<link rel="icon" type="image/png" href="assets/logo.png">
-<link rel="apple-touch-icon" href="assets/logo.png">
-<meta name="description" content="Passionfruit is live video dating with a community around it: 90-second dates with someone online right now, events every week, and a helper in your chats. The waitlist is open for New York City only.">
-<meta property="og:title" content="Passionfruit. Live video dates and a community, opening in New York City">
-<meta property="og:description" content="90-second video dates, weekly events, and people to meet. The waitlist is open for the five boroughs only.">
+<title>Join the launch party. Passionfruit</title>
+<meta name="description" content="Passionfruit is live video dating with a community around it, opening in New York City. Put your name on a pass and join the launch party.">
+<meta name="theme-color" content="#cddcf9">
+<meta property="og:title" content="Join the Passionfruit launch party">
+<meta property="og:description" content="Live video dates and a community for New York City. Everyone on the list is on the guest list for the launch party.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="assets/Park.jpg">
-<meta name="theme-color" content="#E9EEFB">
-<link rel="preload" href="assets/newsreader-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="home.css?v=1201a">
-<link rel="stylesheet" href="landing.css?v=1201c">
+<link rel="icon" href="assets/app/BrandFruit.webp">
+<link rel="apple-touch-icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,500..700,50..100&display=swap">
+<link rel="stylesheet" href="pass.css?v=1203Lg">
 </head>
-<body>
-<a class="skip" href="#main">Skip to content</a>
+<body class="light">
+<a class="skip" href="#pass">Skip to the waitlist</a>
 
-<header class="nav nav-clear" id="nav">
-  <a class="wordmark" href="./" aria-label="Passionfruit"><img src="assets/logo.png" width="36" height="36" alt="">Passionfruit</a>
-  <p class="city"><i aria-hidden="true"></i>New York City only</p>
-  <a class="btn btn-line btn-sm" href="how">How it works</a>
+<header class="top">
+  <a class="mark" href="./" aria-label="Passionfruit home">
+    <img src="assets/app/BrandFruit.webp" alt="" width="30" height="30">
+    <span>Passionfruit</span>
+  </a>
+  <a class="how" href="how">How it works</a>
 </header>
 
-<main id="main">
+<main class="scene">
+  <div class="glow" aria-hidden="true"></div>
 
-<!-- ───────── One screen: Central Park, and he holds up the sign-up sheet ───────── -->
-<section class="stage" id="top">
-  <picture class="stage-art" aria-hidden="true">
-    <source media="(min-aspect-ratio: 1/1)" srcset="assets/NycWide.jpg 1536w, assets/NycWideLarge.jpg 3072w, assets/NycWideHuge.jpg 4608w" sizes="max(100vw, 150svh)">
-    <img src="assets/ParkTall.jpg" srcset="assets/ParkTall.jpg 1024w, assets/ParkTallLarge.jpg 2048w" sizes="max(100vw, 67svh)" alt="">
-  </picture>
+  <div class="stage" data-stage>
+    <!-- The lanyard the pass hangs from: the same photographed strap, ring and snap hook as on
+         the Kaiyros page (ours to use), with its print cleared and our own name printed
+         down the strap in its place. -->
+    <div class="hanger" aria-hidden="true">
+      <img class="hanger-photo" src="assets/PassLanyard.webp?v=3" alt="" width="172" height="1110">
+      <div class="print"><span>Passionfruit</span><span>Passionfruit</span><span>Passionfruit</span><span>Passionfruit</span><span>Passionfruit</span><span>Passionfruit</span></div>
+    </div>
 
-  <div class="stage-words">
-    <p class="label">Dating and new friends · New York City</p>
-    <h1>Dating should be <span>fun again.</span></h1>
-    <p class="stage-lede">Say hi on a ninety-second video call, then meet for real at events around the city. Friends are welcome too.</p>
-  </div>
+    <article class="pass" id="pass" aria-label="Passionfruit launch pass">
+      <!-- The pass's ground: the wet paint from the app's own slide control. The card's own white first,
+           then lilac comes swirling into it. Drawn live, and kept pale under the words. -->
+      <canvas class="pass-wash" data-wash aria-hidden="true"></canvas>
+      <div class="slot" aria-hidden="true"></div>
+      <div class="identity"><span>You're invited</span><span>New York City</span></div>
+      <div class="caption"><h1 tabindex="-1" data-title>The launch party. <span class="party" aria-hidden="true">🎉</span></h1><p data-lede>Everyone on the list is on the guest list.</p></div>
 
-  <div class="holder" id="join">
-  <img class="holder-plum" src="assets/PlumHolder.webp" alt="" width="641" height="346" aria-hidden="true">
-  <div class="sheet">
-    <img class="sheet-garland" src="assets/InviteTop.jpg" alt="" width="1024" height="200" aria-hidden="true">
-    <p class="sheet-eyebrow">You're invited</p>
-    <h2>The launch party.</h2>
-    <p class="sheet-lede">Everyone on the list is on the guest list.</p>
-    <form class="join" data-join novalidate>
-      <div class="field">
-        <label for="h-email">Email</label>
-        <input id="h-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
+      <div class="content">
+        <form class="form" data-form novalidate>
+          <div class="field">
+            <label for="p-name">Name on your pass <span>(optional)</span></label>
+            <input id="p-name" name="name" type="text" autocomplete="given-name" maxlength="24" placeholder="Your first name">
+          </div>
+          <div class="field">
+            <label for="p-email">Email</label>
+            <input id="p-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
+          </div>
+          <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+          <div class="actions">
+            <button class="pearl" type="submit"><span>Join the launch party</span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 8h10M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <p class="note" data-note role="status" aria-live="polite">Free. One email, when we open in New York. <a href="privacy">Privacy</a></p>
+          </div>
+        </form>
+
+        <!-- After joining: the little guy at the party, and the pass made out to its owner
+             like a ticket, with a stub torn along a dotted line. -->
+        <div class="joined" data-joined hidden>
+          <img class="guest" src="assets/PassGuest.webp" alt="" width="640" height="640">
+          <div class="stub">
+            <div class="owner">
+              <span data-owner-line>Guest</span>
+              <strong data-owner-name>See you there.</strong>
+            </div>
+            <div class="admit"><span>Launch party</span><span>Admit one</span></div>
+          </div>
+          <button class="pearl" type="button" data-share><span data-share-words>Bring a friend</span></button>
+          <p class="note" data-share-said role="status" aria-live="polite">One email from us, when Passionfruit opens.</p>
+        </div>
       </div>
-      <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
-      <button class="btn btn-ink" type="submit">Save my spot</button>
-      <p class="hint" data-hint role="status" aria-live="polite">Free. One email when we open in New York.</p>
-    </form>
-    <div class="joined" data-joined hidden tabindex="-1"></div>
-    <p class="count" data-count hidden></p>
+    </article>
   </div>
-  </div>
-</section>
-
 </main>
 
 <footer class="foot">
-  <span class="wordmark">Passionfruit</span>
-  <span>Live video dates and a community for New York City. 18 and over.</span>
-  <nav aria-label="Policies"><a href="privacy">Privacy</a><a href="terms">Terms</a><a href="community">Community rules</a><a href="support">Support</a></nav>
-  <span>© 2026 Passionfruit</span>
+  <!-- The name, very large, and the little guys piled up in front of it. -->
+  <div class="crowd" aria-hidden="true">
+    <span class="bigword">Passionfruit</span>
+    <img src="assets/PassPile.webp?v=2" alt="" width="1536" height="724" loading="lazy">
+  </div>
 </footer>
 
-
-<script type="module" src="home.js?v=1201a"></script>
+<script type="module" src="pass.js?v=1203Lg"></script>
 </body>
 </html>
