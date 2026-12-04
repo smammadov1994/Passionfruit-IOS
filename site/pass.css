@@ -208,3 +208,8 @@ body.light .skip{background:#1b1719;color:#fff}
 .stage{transition:height .5s cubic-bezier(.3,.1,.3,1)}
 .stage:has(.form:not([hidden])){height:402px}
 @media (prefers-reduced-motion:reduce){.stage{transition:none}}
+
+/* Safari on iPhone paints the strip behind its address bar, and the stretch past the end of the
+   page, in the page's own background colour. A gradient gives it none and it falls back to
+   white, so the page names the colour its gradient ends on. */
+html:has(body.light){background-color:#e4d8f3}
