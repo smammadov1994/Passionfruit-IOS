@@ -202,3 +202,9 @@ body.light .skip{background:#1b1719;color:#fff}
   .glow,.hanger,.slot,.pass-art,.crowd{display:none}
   .field input{background:Field;color:FieldText}
 }
+
+/* While the pass still asks for an email it is only as tall as the form, so no empty band sits
+   between the field and the button. It grows to full height once the guest is on the list. */
+.stage{transition:height .5s cubic-bezier(.3,.1,.3,1)}
+.stage:has(.form:not([hidden])){height:402px}
+@media (prefers-reduced-motion:reduce){.stage{transition:none}}
