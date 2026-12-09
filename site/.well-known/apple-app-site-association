@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["S6P2U4F8US.com.seymur.passionfruit"],
+        "components": [
+          { "/": "/", "?": { "code": "?*" }, "comment": "A friend's invitation: /?code=K7QF2M" },
+          { "/": "/invite/*", "comment": "The same, as a path" }
+        ]
+      }
+    ]
+  }
+}
