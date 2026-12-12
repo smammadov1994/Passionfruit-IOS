@@ -225,12 +225,13 @@ void main(){
     canvas.dataset.live = '';
   };
   const frame = (now) => {
-    const dt = Math.min(0.05, (now - prev) / 1000);
+    const real = Math.min(1, (now - prev) / 1000), dt = Math.min(0.05, real);
     prev = now;
     const moving = now - lastMove < 140;
-    // Quick to wake, slow to settle: the paint glides to rest instead of freezing.
-    stir += ((moving ? 1 : 0) - stir) * Math.min(1, dt * (moving ? 5 : 1.5));
-    const ease = Math.min(1, dt * 7);
+    // Quick to wake, slow to settle: the paint glides to rest instead of freezing. Eased by the
+    // time that really passed, so a slow machine settles in the same two seconds as a fast one.
+    stir += ((moving ? 1 : 0) - stir) * (1 - Math.exp(-real * (moving ? 5 : 2.4)));
+    const ease = 1 - Math.exp(-real * 7);
     at2.x += (to.x - at2.x) * ease; at2.y += (to.y - at2.y) * ease;
     clock += dt * stir * 1.5;
     if (!moving && stir < 0.004) { stir = 0; running = false; draw(); return; }
