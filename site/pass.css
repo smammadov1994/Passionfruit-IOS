@@ -226,5 +226,9 @@ html:has(body.light){background-color:#e4d8f3}
 
 /* The big name stands just under the pass, behind the little guys: its top shows above their
    heads and the rest of it is behind the pile. */
-.crowd{height:calc(var(--pile) * .4714 + min(7vw,140px) + 14px)}
 .bigword{top:14px}
+/* The little guys come up to meet the pass, so they are in sight without scrolling: the pile rises
+   out of the footer by --lift, more on a short window, and the pass is drawn in front of it. */
+.scene{z-index:1}
+.crowd{--lift:clamp(40px,calc(932px - 100svh),260px);overflow:visible;overflow-x:clip;height:calc(var(--pile) * .4714 - var(--lift))}
+@media (max-width:600px){.crowd{--lift:40px}}
