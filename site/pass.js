@@ -138,17 +138,18 @@ $('[data-share]').addEventListener('click', async (event) => {
 });
 
 /* WASH-START */
-// The pass's ground, painted live: the app's slide control in the browser. A pale watercolor
-// wash that drifts like wet paint. It opens a bluish white; a moment later lilac comes drifting into
-// it and keeps turning slowly through the white. Drawn small with WebGL and stretched,
-// paused whenever the pass is off screen, and held still for anyone who asks for less motion.
+// The pass's ground: the app's slide control in the browser. A pale watercolor wash of bluish
+// white and lilac that lies still, like dried paint, until a mouse moves over the pass. Then the
+// paint is wet again: it flows, and winds round the pointer, for as long as the mouse keeps moving,
+// and settles a moment after it stops or leaves. Drawn small with WebGL and stretched. Nothing is
+// drawn while it is still, and it never moves for a finger or for anyone who asks for less motion.
 function startWash(canvas) {
   if (!canvas) return;
   const gl = canvas.getContext('webgl', { antialias: false, alpha: false, premultipliedAlpha: false });
   if (!gl) return;
   const vertex = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
   const fragment = `precision mediump float;
-uniform vec2 res;uniform float t;uniform float mixin;
+uniform vec2 res;uniform float t;uniform float mixin;uniform vec2 mouse;uniform float stir;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
   return mix(mix(hash(i),hash(i+vec2(1.,0.)),u.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),u.x),u.y);}
@@ -166,6 +167,8 @@ void main(){
   q=whirl(q,vec2(wide*(.72+.20*cos(t*.23)),.34+.20*sin(t*.36)),-pull*(1.1+.4*cos(t*.43)));
   q=whirl(q,vec2(wide*(.55+.30*sin(t*.19+2.)),.55+.30*cos(t*.22+1.)), pull*.9);
   q=whirl(q,vec2(wide*(.20+.15*cos(t*.29+4.)),.22+.14*sin(t*.33+3.)),-pull*.8);
+  // The pointer is a fifth, tighter whirlpool: it winds the paint up while it moves and lets go after.
+  {vec2 d=q-mouse;float g=stir*2.6*exp(-dot(d,d)*9.);float co=cos(g),si=sin(g);q=mouse+vec2(d.x*co-d.y*si,d.x*si+d.y*co);}
   q*=1.3;
   // And the paint itself keeps flowing: carried by a turning field that is carried by another.
   vec2 a=vec2(fbm(q*1.0+vec2(t*.16,3.)),fbm(q*1.0+vec2(7.,-t*.16)))-.5;
@@ -200,32 +203,54 @@ void main(){
   gl.enableVertexAttribArray(at);
   gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
   const uRes = gl.getUniformLocation(program, 'res'), uT = gl.getUniformLocation(program, 't'), uMix = gl.getUniformLocation(program, 'mixin');
+  const uMouse = gl.getUniformLocation(program, 'mouse'), uStir = gl.getUniformLocation(program, 'stir');
   // A third of the card's size in pixels: soft, and cheap enough for any phone.
   const size = () => {
     const w = Math.max(64, Math.round(canvas.clientWidth / 3)), h = Math.max(96, Math.round(canvas.clientHeight / 3));
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
   };
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const began = performance.now();
-  let seen = true, last = 0;
-  const draw = (now) => {
+  // The paint's own clock. It only runs while the paint is being stirred, so the picture a visitor
+  // arrives to is always the same settled one, with the lilac already in.
+  let clock = 40, stir = 0, running = false, prev = 0, lastMove = -1e9;
+  const at2 = { x: 0.5, y: 0.5 }, to = { x: 0.5, y: 0.5 }; // the pointer, in the shader's units, eased
+  const draw = () => {
     size();
-    const t = still ? 40 : (now - began) / 1000;
-    // The bluish white alone for a beat, then the lilac starts at once and keeps flowing in for
-    // about six seconds: quick to show, slow to fill, so it never arrives all in one rush.
-    const x = still ? 1 : Math.min(1, Math.max(0, (t - 0.7) / 6));
     gl.uniform2f(uRes, canvas.width, canvas.height);
-    gl.uniform1f(uT, t * 0.8);
-    gl.uniform1f(uMix, 1 - Math.pow(1 - x, 3));
+    gl.uniform1f(uT, clock * 0.8);
+    gl.uniform1f(uMix, 1);
+    gl.uniform2f(uMouse, at2.x, at2.y);
+    gl.uniform1f(uStir, stir);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     canvas.dataset.live = '';
   };
   const frame = (now) => {
-    if (seen && !document.hidden && now - last > 33) { last = now; draw(now); }
-    if (!still) requestAnimationFrame(frame);
+    const dt = Math.min(0.05, (now - prev) / 1000);
+    prev = now;
+    const moving = now - lastMove < 140;
+    // Quick to wake, slow to settle: the paint glides to rest instead of freezing.
+    stir += ((moving ? 1 : 0) - stir) * Math.min(1, dt * (moving ? 5 : 1.5));
+    const ease = Math.min(1, dt * 7);
+    at2.x += (to.x - at2.x) * ease; at2.y += (to.y - at2.y) * ease;
+    clock += dt * stir * 1.5;
+    if (!moving && stir < 0.004) { stir = 0; running = false; draw(); return; }
+    draw();
+    requestAnimationFrame(frame);
   };
-  if ('IntersectionObserver' in window) new IntersectionObserver((e) => { seen = e[0].isIntersecting; }).observe(canvas);
-  if (still) draw(performance.now()); else requestAnimationFrame(frame);
+  draw();
+  // The pass changes height when someone joins, and the canvas with it: paint the new size once.
+  if ('ResizeObserver' in window) new ResizeObserver(() => { if (!running) draw(); }).observe(canvas);
+  if (still) return;
+  const pass = canvas.parentElement;
+  pass.addEventListener('pointermove', (event) => {
+    if (event.pointerType === 'touch') return; // a mouse or a pen stirs it; a finger scrolls the page
+    const r = canvas.getBoundingClientRect();
+    if (!r.height) return;
+    to.x = (event.clientX - r.left) / r.height;
+    to.y = 1 - (event.clientY - r.top) / r.height;
+    lastMove = performance.now();
+    if (!running) { running = true; prev = lastMove; at2.x = to.x; at2.y = to.y; requestAnimationFrame(frame); }
+  });
 }
 startWash(document.querySelector('[data-wash]'));
 /* WASH-END */

@@ -206,13 +206,17 @@ body.light .skip{background:#1b1719;color:#fff}
 /* While the pass still asks for an email it is only as tall as the form, so no empty band sits
    between the field and the button. It grows to full height once the guest is on the list. */
 .stage{transition:height .5s cubic-bezier(.3,.1,.3,1)}
-.stage:has(.form:not([hidden])){height:452px}
+/* --ph is the pass's height while the form shows. On a phone it follows the screen, so the button
+   and the line under it stay in sight above the browser's bar. */
+.stage{--ph:520px}
+@media (max-width:600px){.stage{--ph:clamp(476px,calc(100svh - 218px),520px)}}
+.stage:has(.form:not([hidden])){height:var(--ph)}
 /* The taller pass gives its room to the words: more air above the headline and above the field,
    a little more between the field and the button. Only while the form shows; the joined pass keeps its own layout. */
 .caption{transition:margin-top .5s cubic-bezier(.3,.1,.3,1)}
 .content{transition:top .5s cubic-bezier(.3,.1,.3,1)}
-.stage:has(.form:not([hidden])) .caption{margin-top:69px}
-.stage:has(.form:not([hidden])) .content{top:222px}
+.stage:has(.form:not([hidden])) .caption{margin-top:calc(69px + (var(--ph) - 452px) * .36)}
+.stage:has(.form:not([hidden])) .content{top:calc(222px + (var(--ph) - 452px) * .68)}
 @media (prefers-reduced-motion:reduce){.stage,.caption,.content{transition:none}}
 
 /* Safari on iPhone paints the strip behind its address bar, and the stretch past the end of the
