@@ -17,7 +17,7 @@ img,svg{display:block}
 .mark{display:inline-flex;align-items:center;gap:9px;text-decoration:none;font-size:22px;font-weight:600;letter-spacing:-.045em}
 .mark img{width:30px;height:30px}
 
-.scene{position:relative;isolation:isolate;display:grid;place-items:center;padding:232px 24px 30px;overflow-x:clip}
+.scene{position:relative;isolation:isolate;display:grid;place-items:center;padding:172px 24px 30px;overflow-x:clip}
 /* Two soft lights in the room, in the app's own colours: sky blue to one side, lilac to the other. */
 .glow{position:absolute;z-index:-1;pointer-events:none;top:50%;left:50%;width:min(1060px,145vw);height:min(950px,110svh);translate:-50% -45%;
   background:radial-gradient(30% 42% at 26% 35%,rgba(104,148,240,.36),transparent 95%),radial-gradient(30% 42% at 75% 65%,rgba(164,128,232,.34),transparent 95%)}
@@ -37,7 +37,7 @@ img,svg{display:block}
 /* What is printed on the strap: the name running down it, again and again. The last one ends
    a little above the ring, so the whole word is on the part of the strap that shows. */
 .print{position:absolute;left:26%;right:26%;top:0;height:66%;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:calc(var(--h) * .06);padding-bottom:calc(var(--h) * .03);opacity:.95}
-.print span{flex:none;writing-mode:vertical-rl;font-size:calc(var(--h) * .0205);font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:#f3eef8;line-height:1}
+.print span{flex:none;writing-mode:vertical-rl;font-size:calc(var(--h) * .0155);font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:#f3eef8;line-height:1}
 
 .pass{position:relative;isolation:isolate;width:100%;height:100%;padding:32px;border-radius:28px;
   background:linear-gradient(145deg,#30334a,#25273a 60%,#1f2132);
@@ -170,7 +170,7 @@ body.light .share-link{background:#fff;color:#1b1719;box-shadow:inset 0 0 0 1px 
 body.light .skip{background:#1b1719;color:#fff}
 
 @media (max-width:600px){
-  .scene{padding:204px 22px 26px}
+  .scene{padding:152px 22px 26px}
   .stage{width:340px}
   .pass{padding-inline:28px}
   .content{inset-inline:28px}
@@ -209,7 +209,7 @@ body.light .skip{background:#1b1719;color:#fff}
 /* --ph is the pass's height while the form shows. On a phone it follows the screen, so the button
    and the line under it stay in sight above the browser's bar. */
 .stage{--ph:520px}
-@media (max-width:600px){.stage{--ph:clamp(476px,calc(100svh - 218px),520px)}}
+@media (max-width:600px){.stage{--ph:clamp(476px,calc(100svh - 166px),520px)}}
 .stage:has(.form:not([hidden])){height:var(--ph)}
 /* The taller pass gives its room to the words: more air above the headline and above the field,
    a little more between the field and the button. Only while the form shows; the joined pass keeps its own layout. */
@@ -230,5 +230,5 @@ html:has(body.light){background-color:#e4d8f3}
 /* The little guys come up to meet the pass, so they are in sight without scrolling: the pile rises
    out of the footer by --lift, more on a short window, and the pass is drawn in front of it. */
 .scene{z-index:1}
-.crowd{--lift:clamp(40px,calc(932px - 100svh),260px);overflow:visible;overflow-x:clip;height:calc(var(--pile) * .4714 - var(--lift))}
+.crowd{--lift:clamp(40px,calc(872px - 100svh),260px);overflow:visible;overflow-x:clip;height:calc(var(--pile) * .4714 - var(--lift))}
 @media (max-width:600px){.crowd{--lift:40px}}
