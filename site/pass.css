@@ -224,10 +224,7 @@ body.light .skip{background:#1b1719;color:#fff}
    white, so the page names the colour its gradient ends on. */
 html:has(body.light){background-color:#e4d8f3}
 
-/* The big name stands behind the pass, not on top of the little guys: it rises out of the footer
-   and the scene is drawn over it, so the pass covers its middle and the pile below is in full view. */
-.scene{z-index:1}
-.crowd{overflow:visible;overflow-x:clip;height:calc(var(--pile) * .4714 + 12px)}
-.bigword{top:calc(min(15.2vw,300px) * -.78 - 30px)}
-/* On a phone the pass is nearly as wide as the screen, so the name sits lower and shows under its edge. */
-@media (max-width:600px){.bigword{top:calc(15.2vw * -.45 - 26px)}}
+/* The big name stands just under the pass, behind the little guys: its top shows above their
+   heads and the rest of it is behind the pile. */
+.crowd{height:calc(var(--pile) * .4714 + min(7vw,140px) + 14px)}
+.bigword{top:14px}

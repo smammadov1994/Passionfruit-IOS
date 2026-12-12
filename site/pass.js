@@ -138,10 +138,10 @@ $('[data-share]').addEventListener('click', async (event) => {
 });
 
 /* WASH-START */
-// The pass's ground: the app's slide control in the browser. A pale watercolor wash of bluish
-// white and lilac that lies still, like dried paint, until a mouse moves over the pass. Then the
-// paint is wet again: it flows, and winds round the pointer, for as long as the mouse keeps moving,
-// and settles a moment after it stops or leaves. Drawn small with WebGL and stretched. Nothing is
+// The pass's ground: the app's slide control in the browser. At rest it is one colour, the pale
+// blue of the card's glass. A mouse moving over the pass brings the paint in: lilac and pink come
+// swirling into the blue and wind round the pointer for as long as the mouse keeps moving. When it
+// stops or leaves, the paint settles and then drains back to the plain blue. Drawn small with WebGL and stretched. Nothing is
 // drawn while it is still, and it never moves for a finger or for anyone who asks for less motion.
 function startWash(canvas) {
   if (!canvas) return;
@@ -187,7 +187,8 @@ void main(){
   tint=mix(tint,pink,smoothstep(.62,.80,fbm(q*2.0+vec2(20.,t*.06)))*.32*mixin);
   float pool=fbm(q*1.7+vec2(t*.09,0.));
   float bloom=fbm(q*4.3+vec2(-t*.06+30.,11.));
-  float pigment=.46+.42*smoothstep(.25,.75,pool)+.12*(bloom-.5);
+  // With no paint let in, the pigment lies even: one flat colour, no pools.
+  float pigment=mix(.72,.46+.42*smoothstep(.25,.75,pool)+.12*(bloom-.5),mixin);
   gl_FragColor=vec4(mix(paper,tint,clamp(pigment,0.,1.)),1.);
 }`;
   const compile = (type, source) => { const s = gl.createShader(type); gl.shaderSource(s, source); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; };
@@ -210,15 +211,15 @@ void main(){
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
   };
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // The paint's own clock. It only runs while the paint is being stirred, so the picture a visitor
-  // arrives to is always the same settled one, with the lilac already in.
-  let clock = 40, stir = 0, running = false, prev = 0, lastMove = -1e9;
+  // The paint's own clock, which only runs while the paint is being stirred, and how much of the
+  // lilac has been let in: none at rest, more the longer the mouse keeps moving.
+  let clock = 40, stir = 0, blend = 0, running = false, prev = 0, lastMove = -1e9;
   const at2 = { x: 0.5, y: 0.5 }, to = { x: 0.5, y: 0.5 }; // the pointer, in the shader's units, eased
   const draw = () => {
     size();
     gl.uniform2f(uRes, canvas.width, canvas.height);
     gl.uniform1f(uT, clock * 0.8);
-    gl.uniform1f(uMix, 1);
+    gl.uniform1f(uMix, blend * blend * (3 - 2 * blend));
     gl.uniform2f(uMouse, at2.x, at2.y);
     gl.uniform1f(uStir, stir);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -233,8 +234,10 @@ void main(){
     stir += ((moving ? 1 : 0) - stir) * (1 - Math.exp(-real * (moving ? 5 : 2.4)));
     const ease = 1 - Math.exp(-real * 7);
     at2.x += (to.x - at2.x) * ease; at2.y += (to.y - at2.y) * ease;
-    clock += dt * stir * 1.5;
-    if (!moving && stir < 0.004) { stir = 0; running = false; draw(); return; }
+    clock += dt * Math.max(stir, blend * 0.35) * 1.5;
+    // About two seconds of movement brings the paint fully in; left alone it drains out in about five.
+    blend = Math.max(0, Math.min(1, blend + real * (moving ? 0.5 : -0.2)));
+    if (!moving && stir < 0.004 && blend === 0) { stir = 0; running = false; draw(); return; }
     draw();
     requestAnimationFrame(frame);
   };
